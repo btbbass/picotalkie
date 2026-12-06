@@ -3,6 +3,7 @@ description: >-
   Set up the Pico SDK toolchain, build and flash your first program to a
   Raspberry Pi Pico 2 W, read its USB console, and write a main loop that
   never blocks.
+comments: true
 ---
 
 # Part 1 · Blink and serial
@@ -40,8 +41,8 @@ blinks, and the output text the board prints over USB.
 
 Install [VS Code](https://code.visualstudio.com/) and the official
 **Raspberry Pi Pico** extension. The extension manages everything else in
-`~/.pico-sdk`: the Arm cross-compiler, CMake, Ninja, `picotool` and the SDK
-itself. You don't need `apt`, `brew` or `sudo`.
+`~/.pico-sdk`: the Arm cross-compiler, CMake, Ninja, `picotool` and the
+[Pico SDK](https://www.raspberrypi.com/documentation/pico-sdk/) itself. You don't need `apt`, `brew` or `sudo`.
 
 **You should see:** a Raspberry Pi Pico icon in VS Code's left sidebar.
 
@@ -112,12 +113,13 @@ we use both in [step 5](#5-build). The rest (`tutorial/`, `mkdocs.yml`,
 `overrides/` and `includes/`) is the source of this site, so if you find a
 mistake in a page, you can also find it there.
 
-!!! note "More about this in the first intermezzo"
+!!! note "More about this in the intermezzos"
     Why the order of the few lines in that top `CMakeLists.txt` matters, and
     what really happens between your `.c` file and the `.uf2` you will flash,
-    deserves more than a paragraph. We come back to it in the first
-    intermezzo, after part 2, once you have built two programs and have their
-    files in front of you.
+    deserves more than a paragraph. We come back to it in the intermezzos,
+    after part 2, once you have built two programs and have their files in
+    front of you. [The first](intermezzo-1-inside-the-pico-2.md) opens the
+    files the build made, and the third explains the CMake lines.
 
 The first time you open the folder, the Pico extension fetches the SDK and
 toolchain versions that `CMakeLists.txt` asks for. That can take a few
@@ -213,15 +215,20 @@ pressed?
     looks at this execution model properly.
 
     If `main()` returns anyway, the SDK's start-up code calls `exit()`
-    (`pico_crt0/crt0.S`: `bl main`, then `bl exit`). Its `_exit()`
-    (`pico_clib_interface/newlib_interface.c`) then runs a breakpoint
+    ([`pico_crt0/crt0.S`](https://github.com/raspberrypi/pico-sdk/blob/2.3.0/src/rp2_common/pico_crt0/crt0.S) calls `main()`, then
+    `exit()`). Its `_exit()`
+    ([`pico_clib_interface/newlib_interface.c`](https://github.com/raspberrypi/pico-sdk/blob/2.3.0/src/rp2_common/pico_clib_interface/newlib_interface.c)) then runs a breakpoint
     instruction forever.
 
     With a debugger attached, the core stops there and the debugger shows you
     where. Without one, the breakpoint turns into a fault, and the default
     fault handler is another breakpoint, so the core locks up and runs
     nothing more. The LED keeps its last state, and the serial port should
-    stop answering. Exercise 4 below lets you see it.
+    stop answering.
+
+    In exercise 4 below, where the loop is gone, the LED should never light
+    and the console should stay empty, because `main()` returns after one
+    pass, before 200 ms have gone by.
 
     One build option changes this: with `PICO_ENTER_USB_BOOT_ON_EXIT`
     defined, returning from `main()` reboots the board into BOOTSEL mode,
@@ -238,32 +245,35 @@ tools/build.sh step_01
 ```
 
 `cmake` and the compiler live in `~/.pico-sdk`, not on your `PATH`, so a bare
-`cmake` can't find them. The script adds them, then builds. The extension's
-**Compile Project** button does the same.
+`cmake` can't find them. The script adds them, then builds the `Release`
+version, which is the SDK's default and the one every number in these pages
+is measured on. The extension's **Compile Project** button does the same,
+because the repository's VS Code settings choose `Release` too.
 
-**You should see** the build end with:
+**You should see** the first build end with:
 
 ```text
-[5/5] Linking CXX executable step_01/step_01.elf
+[109/109] Linking CXX executable step_01/step_01.elf
 ```
 
-and a new file, `build/step_01/step_01.uf2`.
+and a new file, `build/step_01/step_01.uf2`. Later builds show smaller
+numbers, because only what changed is rebuilt.
 
 <a id="why-is-hello-world-270-kb"></a>
 
 ??? info "Why is hello world 270 KB?"
     Booting the wireless chip means uploading its own firmware into it, and
-    that firmware is built into your program. Measured on this build with
-    `arm-none-eabi-nm -S`:
+    that firmware is built into your program. Measured on the `Release` build
+    that `tools/build.sh` makes, with `ls -l` and `arm-none-eabi-nm -S`:
 
     | | bytes |
     |---|---:|
-    | whole program, `step_01.bin` | 276,688 |
+    | whole program, `step_01.bin` | 272,520 |
     | CYW43 firmware, `w43439A0_…_combined` | 225,240 |
 
     Four fifths of "hello world" is Wi-Fi firmware.
 
-    The `.uf2` is about 554 KB, twice the `.bin`. Each 512-byte UF2 block
+    The `.uf2` is about 546 KB, twice the `.bin`. Each 512-byte UF2 block
     carries only 256 bytes of program, plus its address. That's what lets the
     board accept a file dragged onto it like a USB stick.
 
@@ -310,6 +320,7 @@ blink 2
 | No RP2350 drive appears | Charge-only cable, or BOOTSEL released too early | Try another cable. Hold BOOTSEL until the drive appears |
 | Build errors mentioning `cyw43` | Wrong board | `CMakeLists.txt` must say `pico2_w` |
 | `cmake: command not found` | `cmake` run directly | Use `tools/build.sh` |
+| `step_01.bin` is 276,688 bytes, not 272,520 | A `Debug` build, from a folder that VS Code had already configured | `grep CMAKE_BUILD_TYPE build/CMakeCache.txt` says `Debug`. Run `tools/build.sh step_01` again, which always switches to `Release`. In VS Code, run **CMake: Select Variant** and choose `Release` |
 | LED blinks, console empty | Old port, or wrong port | Close the port and reopen it after the reboot |
 | Flashes, but the LED never lights | `cyw43_arch_init()` failed | Unplug, plug back in, flash again |
 
@@ -338,6 +349,13 @@ breadboard, an LED and a 220–330 Ω resistor, you can wire an LED to any free
 GPIO and drive it directly with `gpio_put()`. You won't need
 `cyw43_arch_init()`, and the Wi-Fi firmware stays out of the binary. Later
 parts use GP15 for a status LED this way.
+
+## Official references
+
+- [Pico SDK documentation](https://www.raspberrypi.com/documentation/pico-sdk/), and the
+  [SDK source](https://github.com/raspberrypi/pico-sdk/tree/2.3.0), version 2.3.0.
+- [Pico 2 W datasheet](https://datasheets.raspberrypi.com/picow/pico-2-w-datasheet.pdf): the board, and *Wireless interface* for the chip
+  the LED hangs off.
 
 ## Full listing
 

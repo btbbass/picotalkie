@@ -24,9 +24,11 @@ export PATH="$PICO_ROOT/cmake/$CMAKE_VERSION/bin:$PICO_ROOT/ninja/$NINJA_VERSION
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-if [ ! -f build/build.ninja ]; then
-    cmake -S . -B build -G Ninja
-fi
+# Release, the SDK's default, is what the tutorial's sizes and assembly are
+# measured on. The folder may have been configured as Debug already (VS
+# Code's CMake extension does that by default), so set it every time, not
+# only on the first configure. Override it with: BUILD_TYPE=Debug tools/build.sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE="${BUILD_TYPE:-Release}"
 
 if [ $# -gt 0 ]; then
     cmake --build build --target "$@"

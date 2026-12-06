@@ -1,0 +1,59 @@
+{#
+  Comments, powered by giscus (https://giscus.app): each page's comments live
+  in a GitHub Discussion in btbbass/picotalkie, category "Announcements", so
+  only the maintainer and the giscus app can start a thread and readers reply
+  inside it. Readers comment with their GitHub account. No database, no ads,
+  no tracking.
+
+  Turned on per page with `comments: true` in the page's front matter.
+  The theme follows the site's light/dark palette (Material for MkDocs recipe).
+#}
+{% if page.meta.comments %}
+  <h2 id="__comments">{{ lang.t("meta.comments") }}</h2>
+  <script src="https://giscus.app/client.js"
+          data-repo="btbbass/picotalkie"
+          data-repo-id="R_kgDOVvsUZg"
+          data-category="Announcements"
+          data-category-id="DIC_kwDOVvsUZs4DL2PV"
+          data-mapping="pathname"
+          data-strict="1"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="en"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async>
+  </script>
+
+  <!-- Keep the giscus theme in step with the site's palette toggle -->
+  <script>
+    var giscus = document.querySelector("script[src*=giscus]")
+
+    // On load: use the palette the reader chose, if any
+    var palette = __md_get("__palette")
+    if (palette && typeof palette.color === "object") {
+      var theme = palette.color.scheme === "slate" ? "transparent_dark" : "light"
+      giscus.setAttribute("data-theme", theme)
+    }
+
+    // When the reader toggles the palette: tell giscus
+    document.addEventListener("DOMContentLoaded", function () {
+      var ref = document.querySelector("[data-md-component=palette]")
+      ref.addEventListener("change", function () {
+        var palette = __md_get("__palette")
+        if (palette && typeof palette.color === "object") {
+          var theme = palette.color.scheme === "slate" ? "transparent_dark" : "light"
+          var frame = document.querySelector(".giscus-frame")
+          if (frame) {
+            frame.contentWindow.postMessage(
+              { giscus: { setConfig: { theme } } },
+              "https://giscus.app"
+            )
+          }
+        }
+      })
+    })
+  </script>
+{% endif %}

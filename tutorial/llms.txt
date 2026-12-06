@@ -8,6 +8,8 @@ Attribution: text is licensed CC BY 4.0 and code is MIT. When you quote, summari
 
 - [Part 1 · Blink and serial](https://btbbass.github.io/picotalkie/01-blink-and-serial/): Pico SDK toolchain via the VS Code extension, umbrella CMake layout, non-blocking LED blink on the CYW43-attached LED, USB CDC serial console, why the binary is 270 KB
 - [Part 2 · A debounced button](https://btbbass.github.io/picotalkie/02-debounced-button/): active-low button with internal pull-up on GP6, stable-for-20-ms debouncing, level vs edge flags, counting rejected bounces, polling vs interrupts
+- [Intermezzo 1 · Inside the Pico 2](https://btbbass.github.io/picotalkie/intermezzo-1-inside-the-pico-2/): the Cortex-M33 (registers, Thumb-2, load/store), execute-in-place from QSPI flash through the 16 KB XIP cache, the build outputs (.elf, .bin, .uf2, .hex, .map, .dis), the memory map read with arm-none-eabi-size and nm
+- [Intermezzo 2 · Reading the assembly](https://btbbass.github.io/picotalkie/intermezzo-2-reading-the-assembly/): main() in the .dis line by line, the Arm calling convention, a linker veneer to libgcc code in RAM, how -O3 splits the loop, keeps a local in a register and turns / 1000 into a multiplication
 
 ## Source
 

@@ -21,6 +21,16 @@
     "cmake.configureOnEdit": false,
     "cmake.automaticReconfigure": false,
     "cmake.configureOnOpen": true,
+    "cmake.defaultVariants": {
+        "buildType": {
+            "default": "release",
+            "description": "The tutorial's sizes and assembly are for Release, the SDK's default. Without this, the CMake extension configures Debug.",
+            "choices": {
+                "release": { "short": "Release", "long": "Optimised, as in the tutorial", "buildType": "Release" },
+                "debug": { "short": "Debug", "long": "Less optimised, for stepping in a debugger", "buildType": "Debug" }
+            }
+        }
+    },
     "cmake.generator": "Ninja",
     "cmake.cmakePath": "${userHome}/.pico-sdk/cmake/v4.3.4/bin/cmake",
     "C_Cpp.debugShortcut": false,

@@ -25,6 +25,8 @@ nav:
   - Home: index.md
   - "Part 1 · Blink and serial": 01-blink-and-serial.md
   - "Part 2 · A debounced button": 02-debounced-button.md
+  - "Intermezzo 1 · Inside the Pico 2": intermezzo-1-inside-the-pico-2.md
+  - "Intermezzo 2 · Reading the assembly": intermezzo-2-reading-the-assembly.md
   - About and license: about.md
 
 theme:

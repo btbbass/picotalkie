@@ -8,3 +8,8 @@
 *[PTT]: Push-to-talk
 *[SDK]: Software Development Kit
 *[UF2]: USB Flashing Format: a file you drag onto the board to program it
+*[DSP]: Digital Signal Processing: here, CPU instructions that speed up audio-style arithmetic
+*[FPU]: Floating-Point Unit: hardware that does arithmetic on float values
+*[QSPI]: Quad SPI: a serial bus with four data lines, used here for the flash chip
+*[SRAM]: Static RAM: the chip's own working memory, which forgets everything without power
+*[XIP]: Execute In Place: running code straight from the flash chip, without copying it to RAM first

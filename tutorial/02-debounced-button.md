@@ -3,6 +3,7 @@ description: >-
   Wire a push-to-talk button to a Raspberry Pi Pico 2 W, see contact bounce
   for yourself, and debounce it in software with a 20 ms rule, levels and
   edges.
+comments: true
 ---
 
 # Part 2 · A debounced button
@@ -91,13 +92,13 @@ between GP6 and GND: 3.3 V released, 0 V pressed.
 
 ??? info "Why no resistor?"
     An input with nothing connected floats. It picks up noise and reads 0 or 1
-    at random, so something has to hold it at a known level. Every RP2350 GPIO
+    at random, so something has to hold it at a known level. Every RP2350 [GPIO](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf "RP2350 datasheet, chapter GPIO, section Pads")
     has a weak resistor to 3.3 V (pull-up) and one to ground (pull-down) that
     software can switch on. `gpio_pull_up()` turns on the first.
 
     Wiring the button to ground with the pull-up on has two advantages. A wire
     that falls out reads as released, which is the safe failure for a
-    transmit button. It also avoids RP2350 erratum E9. On early revisions of
+    transmit button. It also avoids RP2350 [erratum E9](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf "RP2350 datasheet, appendix Errata, RP2350-E9"). On early revisions of
     the chip, an input that relies on the internal pull-down can leak current.
     It can then sit around 2 V, between a clean 0 and a clean 1. Pull-ups are
     not affected, and the A4 revision of the chip fixes it.
@@ -265,6 +266,12 @@ and stops the stream when the button changes (the edges).
   20 ms is the real one.
 - A level says what the button is doing. An edge says when it changed.
 
+## Official references
+
+- [RP2350 datasheet](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf): the *GPIO* chapter, section *Pads*, for the pull-ups,
+  and the *Errata* appendix for RP2350-E9.
+- [Pico 2 W datasheet](https://datasheets.raspberrypi.com/picow/pico-2-w-datasheet.pdf): *Pico 2 W pinout*.
+
 ## Full listings
 
 ```c title="step_02/button.c"
@@ -277,4 +284,6 @@ and stops the stream when the button changes (the edges).
 
 ---
 
-**Next:** part 3 reads an I²S microphone through PIO. It's coming soon.
+**Next:** [Intermezzo 1 · Inside the Pico 2 →](intermezzo-1-inside-the-pico-2.md).
+A pause before the microphone: we meet the CPU, and find where our program
+lives in memory.
